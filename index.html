@@ -1,0 +1,2163 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitQuest - برنامج التمارين الذكي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-bg: #2c3e50;
+            --text-dark: #2c3e50;
+            --text-light: #6c757d;
+            --white: #ffffff;
+            --border-color: #e0e0e0;
+            --shadow: 0 5px 15px rgba(0,0,0,0.08);
+            --shadow-hover: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .dark-mode {
+            --primary-color: #8e9df0;
+            --secondary-color: #9b6bd4;
+            --light-bg: #2c3e50;
+            --dark-bg: #1a252f;
+            --text-dark: #ecf0f1;
+            --text-light: #bdc3c7;
+            --white: #34495e;
+            --border-color: #4a5f7a;
+            --shadow: 0 5px 15px rgba(0,0,0,0.2);
+            --shadow-hover: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            transition: background-color 0.3s, color 0.3s, transform 0.3s, box-shadow 0.3s;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0;
+        }
+        
+        .screen {
+            display: none;
+            min-height: 100vh;
+            width: 100%;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--white);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* شاشة الدخول */
+        .auth-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+        }
+        
+        .auth-card {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-hover);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            animation: slideUp 0.5s ease;
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .logo {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .auth-card h1 {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+        
+        .auth-card p {
+            color: var(--text-light);
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: var(--white);
+            color: var(--text-dark);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-block {
+            width: 100%;
+        }
+        
+        .btn-success {
+            background: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background: #219653;
+        }
+        
+        .btn-warning {
+            background: var(--warning-color);
+        }
+        
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        
+        .btn-danger {
+            background: var(--danger-color);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .auth-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .auth-options .btn {
+            flex: 1;
+        }
+        
+        .goal-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        
+        .goal-option {
+            flex: 1;
+            min-width: 120px;
+            padding: 12px 15px;
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--white);
+            color: var(--text-dark);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+        
+        .goal-option:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .goal-option.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .goal-option i {
+            display: block;
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+        
+        /* الشاشة الرئيسية */
+        .main-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        
+        .user-details h2 {
+            margin-bottom: 5px;
+            font-size: 1.4rem;
+        }
+        
+        .user-details p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .theme-toggle, .logout-btn, .copyright-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-toggle:hover, .logout-btn:hover, .copyright-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+        
+        .welcome-section {
+            padding: 30px;
+            background: var(--light-bg);
+        }
+        
+        .welcome-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+        
+        .progress-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .progress-card {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            border-left: 4px solid var(--primary-color);
+            transition: all 0.3s;
+        }
+        
+        .progress-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .progress-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+        
+        .progress-label {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+        
+        .categories-section {
+            padding: 30px;
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            text-align: center;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--primary-color);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+        
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+        
+        .category-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+        
+        .category-icon {
+            height: 140px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+        }
+        
+        .category-info {
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .category-title {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .category-count {
+            background: var(--primary-color);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .category-description {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        .tips-section {
+            background: var(--light-bg);
+            padding: 40px 30px;
+            margin-top: 20px;
+        }
+        
+        .tips-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .tip-card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-right: 4px solid var(--primary-color);
+            transition: all 0.3s;
+        }
+        
+        .tip-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .tip-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        
+        .tip-content h4 {
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+        
+        .tip-content p {
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        footer {
+            background: var(--dark-bg);
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+        
+        /* شاشة التمارين */
+        .exercises-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateX(-5px);
+        }
+        
+        .exercises-content {
+            padding: 30px;
+        }
+        
+        .exercises-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        
+        .exercise-card {
+            background: var(--white);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .exercise-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--primary-color);
+        }
+        
+        .exercise-gif-container {
+            height: 220px;
+            overflow: hidden;
+            background: var(--light-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .exercise-gif {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .exercise-card:hover .exercise-gif {
+            transform: scale(1.05);
+        }
+        
+        .exercise-info {
+            padding: 25px;
+        }
+        
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .exercise-name {
+            font-size: 1.3rem;
+            color: var(--text-dark);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-duration {
+            background: var(--primary-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .exercise-muscle {
+            background: var(--danger-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-left: 8px;
+        }
+        
+        .exercise-description {
+            color: var(--text-light);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        /* شاشة التمرين النشط */
+        .active-exercise-screen {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+        }
+        
+        .exercise-header-active {
+            padding: 25px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .exercise-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .exercise-timer {
+            font-size: 3.5rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        
+        .exercise-name-active {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .exercise-description-active {
+            font-size: 1rem;
+            margin-bottom: 25px;
+            max-width: 500px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+        
+        .exercise-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .progress-ring {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-ring-circle {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: rgba(255,255,255,0.3);
+            stroke-width: 8;
+        }
+        
+        .progress-ring-progress {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: white;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.5s;
+        }
+        
+        /* نافذة حقوق الملكية */
+        .copyright-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .copyright-content {
+            background: var(--white);
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: var(--shadow-hover);
+            animation: slideUp 0.3s ease;
+        }
+        
+        .copyright-content h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+        
+        .copyright-details {
+            text-align: right;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+        
+        .copyright-details p {
+            margin-bottom: 8px;
+        }
+        
+        /* تحسينات للشاشات المختلفة */
+        @media (max-width: 768px) {
+            .categories-grid, .exercises-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-section {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .auth-options {
+                flex-direction: column;
+            }
+            
+            .main-header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .user-info {
+                flex-direction: column;
+            }
+            
+            .goal-options {
+                flex-direction: column;
+            }
+            
+            .tip-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .exercise-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .exercise-timer {
+                font-size: 3rem;
+            }
+            
+            .exercise-name-active {
+                font-size: 1.5rem;
+            }
+            
+            .exercise-controls {
+                flex-direction: column;
+                width: 100%;
+                max-width: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 20px;
+            }
+            
+            .main-header, .exercises-header {
+                padding: 20px 15px;
+            }
+            
+            .welcome-section, .categories-section, .exercises-content {
+                padding: 20px 15px;
+            }
+            
+            .progress-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .progress-number {
+                font-size: 2rem;
+            }
+            
+            .exercise-timer {
+                font-size: 2.5rem;
+            }
+            
+            .exercise-name-active {
+                font-size: 1.3rem;
+            }
+        }
+        
+        /* تحسينات إضافية */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            background: var(--success-color);
+            color: white;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.5s ease;
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .notification.hide {
+            animation: slideOutRight 0.5s ease;
+        }
+        
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+        
+        .notification.error {
+            background: var(--danger-color);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .exercise-complete {
+            animation: celebrate 1s ease;
+        }
+        
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة الدخول -->
+        <div id="authScreen" class="screen active">
+            <div class="auth-screen">
+                <div class="auth-card">
+                    <div class="logo">
+                        <i class="fas fa-dumbbell"></i>
+                    </div>
+                    <h1>FitQuest</h1>
+                    <p>برنامج التمارين الذكي - ابدأ رحلتك نحو الجسم المثالي</p>
+                    
+                    <div id="loginForm">
+                        <div class="form-group">
+                            <label for="loginEmail"><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                            <input type="email" id="loginEmail" class="form-control" placeholder="example@email.com">
+                        </div>
+                        
+                        <button class="btn btn-success btn-block" onclick="login()">
+                            <i class="fas fa-sign-in-alt"></i> تسجيل الدخول
+                        </button>
+                        
+                        <div class="auth-options">
+                            <button class="btn btn-outline" onclick="showSignupForm()">
+                                <i class="fas fa-user-plus"></i> مستخدم جديد
+                            </button>
+                            <button class="btn btn-outline" onclick="toggleTheme()">
+                                <i class="fas fa-moon"></i> تغيير الثيم
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="signupForm" style="display: none;">
+                        <div class="form-group">
+                            <label for="userName"><i class="fas fa-user"></i> الاسم الكامل</label>
+                            <input type="text" id="userName" class="form-control" placeholder="أدخل اسمك الكامل">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="signupEmail"><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                            <input type="email" id="signupEmail" class="form-control" placeholder="example@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userWeight"><i class="fas fa-weight"></i> الوزن الحالي (كجم)</label>
+                            <input type="number" id="userWeight" class="form-control" placeholder="70" min="30" max="200">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="userHeight"><i class="fas fa-ruler-vertical"></i> الطول (سم)</label>
+                            <input type="number" id="userHeight" class="form-control" placeholder="175" min="100" max="250">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="targetWeight"><i class="fas fa-bullseye"></i> الوزن المستهدف (كجم)</label>
+                            <input type="number" id="targetWeight" class="form-control" placeholder="65" min="30" max="200">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-dumbbell"></i> الهدف الرئيسي</label>
+                            <div class="goal-options">
+                                <div class="goal-option" onclick="selectGoal('weightloss')">
+                                    <i class="fas fa-fire"></i>
+                                    <div>تخفيف الوزن</div>
+                                </div>
+                                <div class="goal-option" onclick="selectGoal('muscle')">
+                                    <i class="fas fa-dumbbell"></i>
+                                    <div>بناء العضلات</div>
+                                </div>
+                                <div class="goal-option" onclick="selectGoal('fitness')">
+                                    <i class="fas fa-running"></i>
+                                    <div>لياقة بدنية</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-success btn-block" onclick="createAccount()">
+                            <i class="fas fa-user-check"></i> إنشاء الحساب
+                        </button>
+                        
+                        <div class="auth-options">
+                            <button class="btn btn-outline" onclick="showLoginForm()">
+                                <i class="fas fa-arrow-right"></i> العودة لتسجيل الدخول
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الشاشة الرئيسية -->
+        <div id="mainScreen" class="screen">
+            <header class="main-header">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <h2 id="displayName">مستخدم</h2>
+                        <p id="userGoalText">هدف: لياقة بدنية</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="copyright-btn" onclick="showCopyright()">
+                        <i class="fas fa-info-circle"></i>
+                    </button>
+                    <button class="theme-toggle" onclick="toggleTheme()">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2 id="welcomeMessage">مرحباً بك!</h2>
+                    <p id="progressText">أنت على الطريق الصحيح لتحقيق أهدافك</p>
+                    
+                    <div class="progress-section">
+                        <div class="progress-card">
+                            <div class="progress-number" id="weeklyProgress">0%</div>
+                            <div class="progress-label">تقدم أسبوعي</div>
+                        </div>
+                        <div class="progress-card">
+                            <div class="progress-number" id="weightProgress">0/0</div>
+                            <div class="progress-label">كجم مفقودة</div>
+                        </div>
+                        <div class="progress-card">
+                            <div class="progress-number" id="streakDays">0</div>
+                            <div class="progress-label">يوم متابعة</div>
+                        </div>
+                        <div class="progress-card">
+                            <div class="progress-number" id="workoutDays">0/0</div>
+                            <div class="progress-label">أيام التمرين</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="categories-section">
+                <h2 class="section-title">برامج التمارين</h2>
+                
+                <div class="categories-grid">
+                    <div class="category-card" onclick="showExercises('cardio')">
+                        <div class="category-icon">
+                            <i class="fas fa-fire"></i>
+                        </div>
+                        <div class="category-info">
+                            <h3 class="category-title">تمارين تخفيف الوزن</h3>
+                            <span class="category-count">5 تمارين</span>
+                            <p class="category-description">تمارين كارديو لحرق الدهون وتحسين صحة القلب والأوعية الدموية</p>
+                            <button class="btn">
+                                <i class="fas fa-play"></i> ابدأ التمارين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="category-card" onclick="showExercises('strength')">
+                        <div class="category-icon">
+                            <i class="fas fa-dumbbell"></i>
+                        </div>
+                        <div class="category-info">
+                            <h3 class="category-title">تمارين بناء العضلات</h3>
+                            <span class="category-count">5 تمارين</span>
+                            <p class="category-description">تمارين قوة لبناء العضلات وتحسين القوة البدنية والكتلة العضلية</p>
+                            <button class="btn">
+                                <i class="fas fa-play"></i> ابدأ التمارين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="category-card" onclick="showExercises('fitness')">
+                        <div class="category-icon">
+                            <i class="fas fa-running"></i>
+                        </div>
+                        <div class="category-info">
+                            <h3 class="category-title">تمارين لياقة عامة</h3>
+                            <span class="category-count">5 تمارين</span>
+                            <p class="category-description">تمارين مختلطة لتحسين اللياقة العامة والمرونة والقدرة على التحمل</p>
+                            <button class="btn">
+                                <i class="fas fa-play"></i> ابدأ التمارين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="category-card" onclick="showExercises('extra')">
+                        <div class="category-icon">
+                            <i class="fas fa-plus-circle"></i>
+                        </div>
+                        <div class="category-info">
+                            <h3 class="category-title">تمارين إضافية</h3>
+                            <span class="category-count">5 تمارين</span>
+                            <p class="category-description">تمارين متنوعة لتحدي جديد وتنوع في التدريب وتحفيز العضلات</p>
+                            <button class="btn">
+                                <i class="fas fa-play"></i> ابدأ التمارين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tips-section">
+                <div class="tips-container">
+                    <h2 class="section-title">نصائح اللياقة</h2>
+                    
+                    <div id="tipsContainer">
+                        <div class="tip-card">
+                            <div class="tip-icon">
+                                <i class="fas fa-glass-water"></i>
+                            </div>
+                            <div class="tip-content">
+                                <h4>اشرب الماء بانتظام</h4>
+                                <p>احرص على شرب 8-10 أكواب من الماء يومياً لترطيب الجسم وتحسين الأداء الرياضي وتعزيز عملية الأيض</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <footer>
+                <p>FitQuest - برنامج التمارين الذكي</p>
+                <p>رحلة الألف ميل تبدأ بخطوة 💪</p>
+            </footer>
+        </div>
+
+        <!-- شاشة تمارين الكارديو -->
+        <div id="cardioScreen" class="screen">
+            <div class="exercises-header">
+                <button class="back-btn" onclick="showMainScreen()">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <div>
+                    <h2 style="margin: 0; font-size: 1.5rem;">تمارين تخفيف الوزن</h2>
+                    <p style="margin: 5px 0 0; opacity: 0.9;">5 تمارين كارديو لحرق الدهون</p>
+                </div>
+            </div>
+            
+            <div class="exercises-content">
+                <div class="exercises-grid">
+                    <!-- تمارين الكارديو -->
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين تخفيف الوزن (كارديو)/weight loss fitness.gif" alt="تمرين الرشاقة" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الرشاقة'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الرشاقة</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">كارديو</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">مجموعة حركات متنوعة لتحسين اللياقة العامة والرشاقة وحرق الدهون</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الرشاقة', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين تخفيف الوزن (كارديو)/butt-kicks.gif" alt="ركض الأرداف" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=ركض+الأرداف'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">ركض الأرداف</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">كارديو</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يركز على عضلات الفخذ الخلفية ويحسن من سرعة الحركة وحرق الدهون</p>
+                            <button class="btn btn-block" onclick="startExercise('ركض الأرداف', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين تخفيف الوزن (كارديو)/fitness jumping.gif" alt="القفز المتقدم" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=القفز+المتقدم'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">القفز المتقدم</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">كارديو</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يحرق سعرات حرارية عالية ويقوي عضلات الساقين ويحسن اللياقة</p>
+                            <button class="btn btn-block" onclick="startExercise('القفز المتقدم', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين تخفيف الوزن (كارديو)/Jumping Jack.gif" alt="القفز النجمي" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=القفز+النجمي'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">القفز النجمي</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">كارديو</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">تمرين كارديو ممتاز لحرق الدهون وتحسين صحة القلب والأوعية الدموية</p>
+                            <button class="btn btn-block" onclick="startExercise('القفز النجمي', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين تخفيف الوزن (كارديو)/pushups.gif" alt="تمرين الضغط" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الضغط'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الضغط</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">صدر + ذراعين</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الصدر والذراعين والكتفين ويعزز القوة العضلية</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الضغط', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة تمارين بناء العضلات -->
+        <div id="strengthScreen" class="screen">
+            <div class="exercises-header">
+                <button class="back-btn" onclick="showMainScreen()">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <div>
+                    <h2 style="margin: 0; font-size: 1.5rem;">تمارين بناء العضلات</h2>
+                    <p style="margin: 5px 0 0; opacity: 0.9;">5 تمارين قوة لبناء العضلات</p>
+                </div>
+            </div>
+            
+            <div class="exercises-content">
+                <div class="exercises-grid">
+                    <!-- تمارين بناء العضلات -->
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين بناء العضلات (قوة)/Lunges.gif" alt="تمرين الاندفاع" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الاندفاع'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الاندفاع</h3>
+                                <div>
+                                    <span class="exercise-duration">12 تكرار</span>
+                                    <span class="exercise-muscle">أرجل</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الفخذين والأرداف ويحسن التوازن</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الاندفاع', 12, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين بناء العضلات (قوة)/Plank.gif" alt="تمرين البلانك" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+البلانك'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين البلانك</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">بطن</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات البطن والظهر والكتفين</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين البلانك', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين بناء العضلات (قوة)/Push Ups.gif" alt="تمرين الضغط" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الضغط'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الضغط</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">صدر</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الصدر والذراعين والكتفين</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الضغط', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين بناء العضلات (قوة)/Squats.gif" alt="تمرين القرفصاء" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+القرفصاء'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين القرفصاء</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">أرجل</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الفخذين والأرداف والساقين</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين القرفصاء', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين بناء العضلات (قوة)/Tricep Dips.gif" alt="تمرين الترايسبس" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الترايسبس'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الترايسبس</h3>
+                                <div>
+                                    <span class="exercise-duration">12 تكرار</span>
+                                    <span class="exercise-muscle">ذراعين</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الذراع الخلفية (الترايسبس)</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الترايسبس', 12, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة تمارين اللياقة العامة -->
+        <div id="fitnessScreen" class="screen">
+            <div class="exercises-header">
+                <button class="back-btn" onclick="showMainScreen()">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <div>
+                    <h2 style="margin: 0; font-size: 1.5rem;">تمارين لياقة عامة</h2>
+                    <p style="margin: 5px 0 0; opacity: 0.9;">5 تمارين مختلطة لتحسين اللياقة</p>
+                </div>
+            </div>
+            
+            <div class="exercises-content">
+                <div class="exercises-grid">
+                    <!-- تمارين اللياقة العامة -->
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين لياقة عامة (مختلط)/Bicycle Crunches.gif" alt="تمرين الدراجة" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+الدراجة'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين الدراجة</h3>
+                                <div>
+                                    <span class="exercise-duration">20 تكرار</span>
+                                    <span class="exercise-muscle">بطن</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات البطن المائلة والمستقيمة</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين الدراجة', 20, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين لياقة عامة (مختلط)/Jump Squats.gif" alt="القفز مع القرفصاء" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=القفز+مع+القرفصاء'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">القفز مع القرفصاء</h3>
+                                <div>
+                                    <span class="exercise-duration">12 تكرار</span>
+                                    <span class="exercise-muscle">أرجل</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يجمع بين القوة والكارديو لتحقيق أقصى استفادة</p>
+                            <button class="btn btn-block" onclick="startExercise('القفز مع القرفصاء', 12, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين لياقة عامة (مختلط)/Leg Raises.gif" alt="رفع الأرجل" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=رفع+الأرجل'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">رفع الأرجل</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">بطن</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات البطن السفلية</p>
+                            <button class="btn btn-block" onclick="startExercise('رفع الأرجل', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين لياقة عامة (مختلط)/Plank to Push Up.gif" alt="البلانك إلى الضغط" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=البلانك+إلى+الضغط'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">البلانك إلى الضغط</h3>
+                                <div>
+                                    <span class="exercise-duration">10 تكرار</span>
+                                    <span class="exercise-muscle">كامل</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">تمرين متكامل للجزء العلوي من الجسم</p>
+                            <button class="btn btn-block" onclick="startExercise('البلانك إلى الضغط', 10, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="تمارين لياقة عامة (مختلط)/Russian Twists.gif" alt="اللف الروسي" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=اللف+الروسي'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">اللف الروسي</h3>
+                                <div>
+                                    <span class="exercise-duration">20 تكرار</span>
+                                    <span class="exercise-muscle">بطن</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات البطن المائلة ويحسن الاستقرار</p>
+                            <button class="btn btn-block" onclick="startExercise('اللف الروسي', 20, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة التمارين الإضافية -->
+        <div id="extraScreen" class="screen">
+            <div class="exercises-header">
+                <button class="back-btn" onclick="showMainScreen()">
+                    <i class="fas fa-arrow-right"></i> العودة
+                </button>
+                <div>
+                    <h2 style="margin: 0; font-size: 1.5rem;">تمارين إضافية</h2>
+                    <p style="margin: 5px 0 0; opacity: 0.9;">5 تمارين متنوعة لتحدي جديد</p>
+                </div>
+            </div>
+            
+            <div class="exercises-content">
+                <div class="exercises-grid">
+                    <!-- تمارين إضافية -->
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="التمارين الإضافية/Jump Rope.gif" alt="نط الحبل" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=نط+الحبل'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">نط الحبل</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">كارديو</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">تمرين كارديو ممتاز لحرق الدهون وتحسين التنسيق</p>
+                            <button class="btn btn-block" onclick="startExercise('نط الحبل', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="التمارين الإضافية/Side Plank.gif" alt="البلانك الجانبي" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=البلانك+الجانبي'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">البلانك الجانبي</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">جانب</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي العضلات الجانبية للبطن ويحسن الاستقرار</p>
+                            <button class="btn btn-block" onclick="startExercise('البلانك الجانبي', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="التمارين الإضافية/Superman.gif" alt="تمرين سوبرمان" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=تمرين+سوبرمان'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">تمرين سوبرمان</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">ظهر</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الظهر السفلية والأرداف</p>
+                            <button class="btn btn-block" onclick="startExercise('تمرين سوبرمان', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="التمارين الإضافية/Wall Sit.gif" alt="الجلوس على الحائط" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=الجلوس+على+الحائط'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">الجلوس على الحائط</h3>
+                                <div>
+                                    <span class="exercise-duration">30 ثانية</span>
+                                    <span class="exercise-muscle">أرجل</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الفخذين ويحسن التحمل</p>
+                            <button class="btn btn-block" onclick="startExercise('الجلوس على الحائط', 30, true)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="exercise-card">
+                        <div class="exercise-gif-container">
+                            <img src="التمارين الإضافية/Donkey Kicks.gif" alt="ركلة الحمار" class="exercise-gif" onerror="this.src='https://via.placeholder.com/320x220/667eea/ffffff?text=ركلة+الحمار'">
+                        </div>
+                        <div class="exercise-info">
+                            <div class="exercise-header">
+                                <h3 class="exercise-name">ركلة الحمار</h3>
+                                <div>
+                                    <span class="exercise-duration">15 تكرار</span>
+                                    <span class="exercise-muscle">أرداف</span>
+                                </div>
+                            </div>
+                            <p class="exercise-description">يقوي عضلات الأرداف والفخذ الخلفية</p>
+                            <button class="btn btn-block" onclick="startExercise('ركلة الحمار', 15, false)">
+                                <i class="fas fa-play"></i> ابدأ التمرين
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- شاشة التمرين النشط -->
+        <div id="activeExerciseScreen" class="screen">
+            <div class="active-exercise-screen">
+                <div class="exercise-header-active">
+                    <button class="back-btn" onclick="cancelExercise()">
+                        <i class="fas fa-times"></i> إلغاء
+                    </button>
+                    <div>
+                        <h2 style="margin: 0; font-size: 1.5rem;" id="activeExerciseCategory">تمرين نشط</h2>
+                        <p style="margin: 5px 0 0; opacity: 0.9;" id="activeExerciseProgress">0% مكتمل</p>
+                    </div>
+                </div>
+                
+                <div class="exercise-content">
+                    <div class="progress-ring">
+                        <svg class="progress-ring-circle" width="160" height="160">
+                            <circle class="progress-ring-circle" cx="80" cy="80" r="70"></circle>
+                            <circle class="progress-ring-progress" cx="80" cy="80" r="70" id="progressCircle"></circle>
+                        </svg>
+                        <div class="exercise-timer" id="exerciseTimer">30</div>
+                    </div>
+                    
+                    <h2 class="exercise-name-active" id="activeExerciseName">تمرين الرشاقة</h2>
+                    <p class="exercise-description-active" id="activeExerciseDesc">مجموعة حركات متنوعة لتحسين اللياقة العامة والرشاقة وحرق الدهون</p>
+                    
+                    <div class="exercise-controls">
+                        <button class="btn btn-warning" id="pauseResumeBtn" onclick="togglePauseResume()">
+                            <i class="fas fa-pause"></i> إيقاف مؤقت
+                        </button>
+                        <button class="btn btn-danger" onclick="cancelExercise()">
+                            <i class="fas fa-stop"></i> إنهاء التمرين
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة حقوق الملكية -->
+    <div id="copyrightModal" class="copyright-modal">
+        <div class="copyright-content">
+            <h2><i class="fas fa-copyright"></i> حقوق الملكية</h2>
+            <div class="copyright-details">
+                <p><strong>اسم التطبيق:</strong> FitQuest - برنامج التمارين الذكي</p>
+                <p><strong>المطور:</strong> المهندس حسين محمد</p>
+                <p><strong>الإصدار:</strong> 1.0</p>
+                <p><strong>سنة التطوير:</strong> 2025</p>
+                <p><strong>جميع الحقوق محفوظة ©</strong></p>
+                <hr style="margin: 20px 0;">
+                <p style="color: #666; font-size: 0.9rem;">
+                    FitQuest تطبيق تمارين ذكي بالعربية يساعدك على تحقيق أهداف لياقتك. يقدم تمارين مخصصة لتخفيف الوزن وبناء العضلات واللياقة العامة مع متابعة تقدمك اليومي. واجهة سهلة بمؤقت تفاعلي ونصائح ذكية لرحلتك الرياضية.
+                    
+                </p>
+            </div>
+            <button onclick="closeCopyright()" class="btn btn-success">
+                <i class="fas fa-times"></i> إغلاق
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // بيانات المستخدم
+        let userData = {
+            name: '',
+            email: '',
+            weight: 0,
+            height: 0,
+            targetWeight: 0,
+            goal: '',
+            workoutDays: 3,
+            joinDate: '',
+            streak: 0,
+            completedExercises: 0,
+            totalExercises: 20,
+            initialWeight: 0
+        };
+
+        let selectedGoal = '';
+        let isDarkMode = false;
+        let tipsInterval;
+        
+        // متغيرات التمرين النشط
+        let activeExercise = {
+            name: '',
+            duration: 0,
+            isTimeBased: true,
+            timer: null,
+            remainingTime: 0,
+            isPaused: false,
+            startTime: null
+        };
+
+        // دوال إدارة الشاشات
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function showSignupForm() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+
+        function showLoginForm() {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function selectGoal(goal) {
+            selectedGoal = goal;
+            document.querySelectorAll('.goal-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        }
+
+        // إنشاء حساب جديد
+        function createAccount() {
+            const name = document.getElementById('userName').value;
+            const email = document.getElementById('signupEmail').value;
+            const weight = parseFloat(document.getElementById('userWeight').value);
+            const height = parseFloat(document.getElementById('userHeight').value);
+            const targetWeight = parseFloat(document.getElementById('targetWeight').value);
+
+            if (!name || !email || !weight || !height || !targetWeight || !selectedGoal) {
+                showNotification('الرجاء ملء جميع البيانات المطلوبة', 'error');
+                return;
+            }
+
+            if (weight <= 0 || height <= 0 || targetWeight <= 0) {
+                showNotification('الرجاء إدخال قيم صحيحة للوزن والطول', 'error');
+                return;
+            }
+
+            userData.name = name;
+            userData.email = email;
+            userData.weight = weight;
+            userData.initialWeight = weight;
+            userData.height = height;
+            userData.targetWeight = targetWeight;
+            userData.goal = selectedGoal;
+            userData.joinDate = new Date().toISOString();
+            userData.streak = 1;
+            
+            // تحديد أيام التمرين بناءً على الهدف
+            switch(selectedGoal) {
+                case 'weightloss':
+                    userData.workoutDays = 5;
+                    break;
+                case 'muscle':
+                    userData.workoutDays = 4;
+                    break;
+                case 'fitness':
+                    userData.workoutDays = 3;
+                    break;
+            }
+
+            saveUserData();
+            updateMainScreen();
+            showScreen('mainScreen');
+            startTipsRotation();
+            showNotification(`مرحباً ${name}! تم إنشاء حسابك بنجاح.`);
+        }
+
+        // تسجيل الدخول
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            
+            if (!email) {
+                showNotification('الرجاء إدخال البريد الإلكتروني', 'error');
+                return;
+            }
+            
+            const savedData = localStorage.getItem('fitnessAppData');
+            
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                if (parsed.email === email) {
+                    userData = parsed;
+                    updateMainScreen();
+                    showScreen('mainScreen');
+                    startTipsRotation();
+                    showNotification(`مرحباً بعودتك ${userData.name}!`);
+                    return;
+                }
+            }
+            showNotification('الحساب غير موجود. الرجاء إنشاء حساب جديد.', 'error');
+        }
+
+        // تحديث الشاشة الرئيسية
+        function updateMainScreen() {
+            const name = userData.name || 'مستخدم';
+            const goal = userData.goal || 'fitness';
+            const weight = userData.weight || 0;
+            const initialWeight = userData.initialWeight || weight;
+            const targetWeight = userData.targetWeight || 0;
+            const completedExercises = userData.completedExercises || 0;
+            const totalExercises = userData.totalExercises || 20;
+            const streak = userData.streak || 0;
+
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('userGoalText').textContent = `هدف: ${getGoalText(goal)}`;
+            document.getElementById('welcomeMessage').textContent = `مرحباً ${name}!`;
+            
+            const weightLost = Math.max(0, initialWeight - weight);
+            const totalToLose = Math.max(1, initialWeight - targetWeight);
+            const progress = totalExercises > 0 ? Math.min((completedExercises / totalExercises) * 100, 100) : 0;
+            
+            document.getElementById('weeklyProgress').textContent = `${Math.round(progress)}%`;
+            document.getElementById('weightProgress').textContent = `${Math.round(weightLost)}/${Math.round(totalToLose)}`;
+            document.getElementById('streakDays').textContent = streak;
+            document.getElementById('workoutDays').textContent = `${completedExercises}/${totalExercises}`;
+            
+            if (completedExercises > 0) {
+                document.getElementById('progressText').textContent = `لقد أنجزت ${completedExercises} تمرين من أصل ${totalExercises}`;
+            } else {
+                document.getElementById('progressText').textContent = `ابدأ رحلتك بأول تمرين اليوم!`;
+            }
+            
+            updateThemeByTime();
+        }
+
+        function getGoalText(goal) {
+            const goals = {
+                'weightloss': 'تخفيف الوزن',
+                'muscle': 'بناء العضلات', 
+                'fitness': 'لياقة بدنية'
+            };
+            return goals[goal] || 'لياقة بدنية';
+        }
+
+        // تبديل الثيم
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.classList.toggle('dark-mode', isDarkMode);
+            localStorage.setItem('darkMode', isDarkMode);
+            showNotification(isDarkMode ? 'تم تفعيل الوضع الليلي' : 'تم تفعيل الوضع النهاري');
+        }
+
+        // تحديث الثيم بناءً على الوقت
+        function updateThemeByTime() {
+            const hour = new Date().getHours();
+            const isEvening = hour >= 18 || hour < 6;
+            
+            if (isEvening && !isDarkMode) {
+                toggleTheme();
+            } else if (!isEvening && isDarkMode) {
+                toggleTheme();
+            }
+        }
+
+        // بدء دوران النصائح
+        function startTipsRotation() {
+            const tips = [
+                { icon: 'fas fa-glass-water', title: 'اشرب الماء بانتظام', text: 'احرص على شرب 8-10 أكواب من الماء يومياً لترطيب الجسم وتحسين الأداء الرياضي وتعزيز عملية الأيض' },
+                { icon: 'fas fa-apple-alt', title: 'التغذية المتوازنة', text: 'تناول وجبات غنية بالبروتين والخضروات لدعم تمارينك وتعزيز بناء العضلات وحرق الدهون' },
+                { icon: 'fas fa-bed', title: 'النوم الكافي', text: '8 ساعات نوم يومياً تساعد في تعافي العضلات وتحسين الأداء الرياضي وتنظيم الهرمونات' },
+                { icon: 'fas fa-dumbbell', title: 'التنوع في التمارين', text: 'غير في تمارينك لتجنب الملل وتحفيز جميع العضلات وتحقيق تقدم مستمر في اللياقة' },
+                { icon: 'fas fa-heartbeat', title: 'الاستماع للجسم', text: 'راحة يوم في الأسبوع مهمة لتعافي العضلات ومنع الإصابات وتحسين الأداء على المدى الطويل' }
+            ];
+
+            let currentTip = 0;
+            
+            showTip(tips[0]);
+            
+            tipsInterval = setInterval(() => {
+                currentTip = (currentTip + 1) % tips.length;
+                showTip(tips[currentTip]);
+            }, 30000);
+        }
+
+        function showTip(tip) {
+            const tipsContainer = document.getElementById('tipsContainer');
+            tipsContainer.innerHTML = `
+                <div class="tip-card">
+                    <div class="tip-icon">
+                        <i class="${tip.icon}"></i>
+                    </div>
+                    <div class="tip-content">
+                        <h4>${tip.title}</h4>
+                        <p>${tip.text}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // دوال التنقل
+        function showExercises(category) {
+            if (category === 'cardio') {
+                showScreen('cardioScreen');
+            } else if (category === 'strength') {
+                showScreen('strengthScreen');
+            } else if (category === 'fitness') {
+                showScreen('fitnessScreen');
+            } else if (category === 'extra') {
+                showScreen('extraScreen');
+            }
+        }
+
+        function showMainScreen() {
+            showScreen('mainScreen');
+        }
+
+        // بدء التمرين
+        function startExercise(exerciseName, duration, isTimeBased) {
+            activeExercise.name = exerciseName;
+            activeExercise.duration = duration;
+            activeExercise.isTimeBased = isTimeBased;
+            activeExercise.remainingTime = duration;
+            activeExercise.isPaused = false;
+            activeExercise.startTime = new Date();
+            
+            document.getElementById('activeExerciseName').textContent = exerciseName;
+            document.getElementById('activeExerciseCategory').textContent = 'تمرين نشط';
+            document.getElementById('activeExerciseDesc').textContent = getExerciseDescription(exerciseName);
+            document.getElementById('exerciseTimer').textContent = isTimeBased ? duration : `${duration} تكرار`;
+            document.getElementById('pauseResumeBtn').innerHTML = '<i class="fas fa-pause"></i> إيقاف مؤقت';
+            
+            const progressCircle = document.getElementById('progressCircle');
+            const radius = 70;
+            const circumference = 2 * Math.PI * radius;
+            progressCircle.style.strokeDasharray = `${circumference} ${circumference}`;
+            progressCircle.style.strokeDashoffset = circumference;
+            
+            if (isTimeBased) {
+                startTimer();
+            } else {
+                startRepCounter();
+            }
+            
+            showScreen('activeExerciseScreen');
+        }
+
+        function getExerciseDescription(exerciseName) {
+            const descriptions = {
+                'تمرين الرشاقة': 'مجموعة حركات متنوعة لتحسين اللياقة العامة والرشاقة وحرق الدهون',
+                'ركض الأرداف': 'يركز على عضلات الفخذ الخلفية ويحسن من سرعة الحركة وحرق الدهون',
+                'القفز المتقدم': 'يحرق سعرات حرارية عالية ويقوي عضلات الساقين ويحسن اللياقة',
+                'القفز النجمي': 'تمرين كارديو ممتاز لحرق الدهون وتحسين صحة القلب والأوعية الدموية',
+                'تمرين الضغط': 'يقوي عضلات الصدر والذراعين والكتفين ويعزز القوة العضلية',
+                'تمرين الاندفاع': 'يقوي عضلات الفخذين والأرداف ويحسن التوازن',
+                'تمرين البلانك': 'يقوي عضلات البطن والظهر والكتفين',
+                'تمرين القرفصاء': 'يقوي عضلات الفخذين والأرداف والساقين',
+                'تمرين الترايسبس': 'يقوي عضلات الذراع الخلفية (الترايسبس)',
+                'تمرين الدراجة': 'يقوي عضلات البطن المائلة والمستقيمة',
+                'القفز مع القرفصاء': 'يجمع بين القوة والكارديو لتحقيق أقصى استفادة',
+                'رفع الأرجل': 'يقوي عضلات البطن السفلية',
+                'البلانك إلى الضغط': 'تمرين متكامل للجزء العلوي من الجسم',
+                'اللف الروسي': 'يقوي عضلات البطن المائلة ويحسن الاستقرار',
+                'نط الحبل': 'تمرين كارديو ممتاز لحرق الدهون وتحسين التنسيق',
+                'البلانك الجانبي': 'يقوي العضلات الجانبية للبطن ويحسن الاستقرار',
+                'تمرين سوبرمان': 'يقوي عضلات الظهر السفلية والأرداف',
+                'الجلوس على الحائط': 'يقوي عضلات الفخذين ويحسن التحمل',
+                'ركلة الحمار': 'يقوي عضلات الأرداف والفخذ الخلفية'
+            };
+            return descriptions[exerciseName] || 'تمرين رائع لتحسين لياقتك البدنية';
+        }
+
+        // بدء المؤقت للتمارين الزمنية
+        function startTimer() {
+            clearInterval(activeExercise.timer);
+            
+            const timerElement = document.getElementById('exerciseTimer');
+            const progressCircle = document.getElementById('progressCircle');
+            const radius = 70;
+            const circumference = 2 * Math.PI * radius;
+            
+            activeExercise.timer = setInterval(() => {
+                if (!activeExercise.isPaused) {
+                    activeExercise.remainingTime--;
+                    
+                    timerElement.textContent = activeExercise.remainingTime;
+                    
+                    const progress = 1 - (activeExercise.remainingTime / activeExercise.duration);
+                    const offset = circumference - progress * circumference;
+                    progressCircle.style.strokeDashoffset = offset;
+                    
+                    document.getElementById('activeExerciseProgress').textContent = 
+                        `${Math.round(progress * 100)}% مكتمل`;
+                    
+                    if (activeExercise.remainingTime <= 0) {
+                        completeExercise();
+                    }
+                }
+            }, 1000);
+        }
+
+        // بدء عداد التكرارات
+        function startRepCounter() {
+            const timerElement = document.getElementById('exerciseTimer');
+            const progressCircle = document.getElementById('progressCircle');
+            const radius = 70;
+            const circumference = 2 * Math.PI * radius;
+            
+            let completedReps = 0;
+            
+            timerElement.textContent = `${completedReps}/${activeExercise.duration} تكرار`;
+            
+            const progress = completedReps / activeExercise.duration;
+            const offset = circumference - progress * circumference;
+            progressCircle.style.strokeDashoffset = offset;
+            
+            document.getElementById('activeExerciseProgress').textContent = 
+                `${Math.round(progress * 100)}% مكتمل`;
+                
+            document.getElementById('pauseResumeBtn').innerHTML = '<i class="fas fa-check"></i> إكمال التكرار';
+            document.getElementById('pauseResumeBtn').onclick = function() {
+                if (!activeExercise.isPaused) {
+                    completedReps++;
+                    timerElement.textContent = `${completedReps}/${activeExercise.duration} تكرار`;
+                    
+                    const progress = completedReps / activeExercise.duration;
+                    const offset = circumference - progress * circumference;
+                    progressCircle.style.strokeDashoffset = offset;
+                    
+                    document.getElementById('activeExerciseProgress').textContent = 
+                        `${Math.round(progress * 100)}% مكتمل`;
+                    
+                    if (completedReps >= activeExercise.duration) {
+                        completeExercise();
+                    }
+                }
+            };
+        }
+
+        // إكمال التمرين
+        function completeExercise() {
+            clearInterval(activeExercise.timer);
+            
+            userData.completedExercises = (userData.completedExercises || 0) + 1;
+            userData.streak = (userData.streak || 0) + 1;
+            
+            if (userData.goal === 'weightloss') {
+                const weightLoss = 0.1;
+                userData.weight = Math.max(userData.targetWeight, userData.weight - weightLoss);
+            }
+            
+            saveUserData();
+            updateMainScreen();
+            
+            // إضافة تأثير احتفالي
+            document.querySelector('.exercise-content').classList.add('exercise-complete');
+            
+            setTimeout(() => {
+                showNotification(`🎉 مبروك! أكملت تمرين ${activeExercise.name} بنجاح!`);
+                showMainScreen();
+                document.querySelector('.exercise-content').classList.remove('exercise-complete');
+            }, 1000);
+        }
+
+        // إلغاء التمرين
+        function cancelExercise() {
+            clearInterval(activeExercise.timer);
+            
+            if (confirm('هل تريد حقاً إلغاء هذا التمرين؟ لن يتم احتسابه في تقدمك.')) {
+                showMainScreen();
+            }
+        }
+
+        // تبديل الإيقاف المؤقت/المتابعة
+        function togglePauseResume() {
+            if (activeExercise.isTimeBased) {
+                activeExercise.isPaused = !activeExercise.isPaused;
+                
+                const pauseResumeBtn = document.getElementById('pauseResumeBtn');
+                if (activeExercise.isPaused) {
+                    pauseResumeBtn.innerHTML = '<i class="fas fa-play"></i> متابعة';
+                    showNotification('تم إيقاف التمرين مؤقتاً');
+                } else {
+                    pauseResumeBtn.innerHTML = '<i class="fas fa-pause"></i> إيقاف مؤقت';
+                    showNotification('تم متابعة التمرين');
+                }
+            }
+        }
+
+        function logout() {
+            if (confirm('هل تريد تسجيل الخروج؟')) {
+                showScreen('authScreen');
+                showLoginForm();
+                showNotification('تم تسجيل الخروج بنجاح');
+            }
+        }
+
+        // دوال حقوق الملكية
+        function showCopyright() {
+            document.getElementById('copyrightModal').style.display = 'flex';
+        }
+
+        function closeCopyright() {
+            document.getElementById('copyrightModal').style.display = 'none';
+        }
+
+        // إغلاق النافذة عند الضغط خارجها
+        document.getElementById('copyrightModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCopyright();
+            }
+        });
+
+        // حفظ البيانات
+        function saveUserData() {
+            localStorage.setItem('fitnessAppData', JSON.stringify(userData));
+        }
+
+        // عرض الإشعارات
+        function showNotification(message, type = 'success') {
+            // إزالة أي إشعارات سابقة
+            const existingNotification = document.querySelector('.notification');
+            if (existingNotification) {
+                existingNotification.remove();
+            }
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'error' ? 'exclamation-triangle' : 'check-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // إخفاء الإشعار بعد 3 ثواني
+            setTimeout(() => {
+                notification.classList.add('hide');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 500);
+            }, 3000);
+        }
+
+        // تحميل البيانات عند البدء
+        window.onload = function() {
+            const saved = localStorage.getItem('fitnessAppData');
+            const savedTheme = localStorage.getItem('darkMode');
+            
+            if (savedTheme === 'true') {
+                isDarkMode = true;
+                document.body.classList.add('dark-mode');
+            }
+            
+            if (saved) {
+                try {
+                    userData = JSON.parse(saved);
+                    updateMainScreen();
+                } catch (e) {
+                    console.log('Error loading data:', e);
+                    userData = {
+                        name: '',
+                        email: '',
+                        weight: 0,
+                        height: 0,
+                        targetWeight: 0,
+                        goal: '',
+                        workoutDays: 3,
+                        joinDate: '',
+                        streak: 0,
+                        completedExercises: 0,
+                        totalExercises: 20,
+                        initialWeight: 0
+                    };
+                }
+            }
+        };
+    </script>
+</body>
+</html>
