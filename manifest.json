@@ -11,11 +11,6 @@
       "src": "favicon.jpg",
       "sizes": "192x192",
       "type": "image/jpg"
-    },
-    {
-      "src": "favicon.jpg",
-      "sizes": "512x512",
-      "type": "image/jpg"
     }
   ]
 }
